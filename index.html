@@ -1,3 +1,185 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171717"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>Locator</title><style>
-:root{color-scheme:light dark;--bg:#f5f4f0;--fg:#242424;--line:#c9c8c3;--panel:#fff;--accent:#37694e} @media(prefers-color-scheme:dark){:root{--bg:#171717;--fg:#e9e9e5;--line:#414141;--panel:#202020;--accent:#a2c9af}} *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px 'Courier New',monospace;min-height:100dvh} .shell{max-width:520px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding: max(18px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom))}header{display:block;margin:4px 0 10px}header small{display:block;font-size:11px;opacity:.75}header h1{font-family:system-ui,sans-serif;font-size:clamp(22px,7vw,30px);letter-spacing:2px;margin:0}main{flex:1;padding:24px 0}footer{margin:24px 0 14px;padding:12px 4px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:#40546b;font:10px/1.5 "Courier New",Courier,monospace;overflow-wrap:anywhere}@media(prefers-color-scheme:dark){footer{color:#a4afbd}}@media(max-width:520px){footer{font-size:9px;margin-top:18px;padding-inline:3px}}section{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:18px;margin-bottom:14px}h2{font-size:15px;margin:0 0 12px}p{line-height:1.55;margin:8px 0}button,input{font:inherit}button{border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--panel);color:var(--fg);cursor:pointer;min-height:44px}button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:bold}button:disabled{opacity:.45;cursor:default}.primary{background:var(--accent);color:var(--bg);font-weight:bold;border:0}.actions,.patterns{display:flex;gap:8px}.actions button,.patterns button{flex:1}.hero{text-align:center}.hero svg{width:150px;color:var(--accent)}.line{display:flex;justify-content:space-between;align-items:center}input[type=range]{width:100%;accent-color:var(--accent);margin:16px 0}input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex:none}label.confirm{display:flex;align-items:center;gap:10px;line-height:1.5}.muted{opacity:.75;font-size:12px}#status{min-height:42px}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-</style></head><body><div class="shell"><header><small>noelgato-dll / V0.1.0 DEV HF1</small><h1>LOCATOR</h1></header><main><div class="hero"><svg viewBox="0 0 160 130" fill="none" stroke="currentColor"><circle cx="80" cy="65" r="60" opacity=".25"/><circle cx="80" cy="65" r="45" opacity=".45"/><circle cx="80" cy="65" r="30" opacity=".6"/><g stroke-width="3"><rect x="56" y="43" width="19" height="27" rx="9"/><path d="M58 65v27q7 8 12 0V70"/><rect x="85" y="43" width="19" height="27" rx="9"/><path d="M102 65v27q-7 8-12 0V70"/></g></svg><h2>Find your earphones</h2><p class="muted">Connect via Bluetooth and select your earphones as the audio output in Control Center.</p></div><section><h2>Sound pattern</h2><div class="patterns"><button data-tone="pulse" aria-pressed="true">Pulse</button><button data-tone="chirp" aria-pressed="false">Chirp</button><button data-tone="sweep" aria-pressed="false">Sweep</button></div></section><section><div class="line"><h2>Locator level</h2><output id="level">20%</output></div><input id="volume" aria-label="Locator level" type="range" min="0" max="100" value="20" step="5"><p class="muted">Relative signal level, not measured loudness. Your device's media volume also applies.</p></section><section><label class="confirm"><input type="checkbox" id="confirm"> I confirm nobody is wearing the earphones.</label><p class="muted">Start with low media volume. Increase only as needed. Playback stops after 30 seconds or when this page is hidden.</p><div class="actions"><button class="primary" id="start" disabled>Start locator</button><button id="stop" disabled>Stop</button></div><p id="status" role="status" aria-live="polite">Ready. Audio output is not verified.</p></section></main><footer aria-label="Copyright notice"><span>© 2026 noelgato-dll. All rights reserved.</span><span>Source code is not licensed for reuse, modification, or redistribution.</span></footer></div><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#171717">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <title>Locator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f4f0; --fg: #242424; --line: #c9c8c3; --panel: #fff;
+      --accent: #37694e; --soft: #edf4ef; --muted: #555d57; --footer: #40546b;
+      --stop: #922f31; --stop-text: #fff;
+    }
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #171717; --fg: #e9e9e5; --line: #414141; --panel: #202020;
+        --accent: #a2c9af; --soft: #293a30; --muted: #b5bcb6; --footer: #a4afbd;
+        --stop: #a13e40; --stop-text: #fff;
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 14px 'Courier New', Courier, monospace; min-height: 100vh; min-height: 100dvh }
+    .shell { max-width: 520px; margin: auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)) }
+    header { margin: 4px 0 8px }
+    header small { display: block; font-size: 10px; color: var(--muted) }
+    header h1 { font-family: system-ui,sans-serif; font-size: clamp(22px,7vw,30px); letter-spacing: 2px; margin: 0; line-height: 1.3 }
+    main { flex: 1 }
+    footer { margin: 16px 0 4px; padding: 12px 4px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; color: var(--footer); font: 10px/1.5 'Courier New',Courier,monospace; overflow-wrap: anywhere }
+    section { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 14px; margin-top: 10px }
+    h2 { font-size: 14px; margin: 0 0 8px }
+    p { line-height: 1.45; margin: 6px 0 }
+    button, input { font: inherit }
+    button { border: 1px solid var(--line); border-radius: 6px; padding: 9px 6px; background: var(--panel); color: var(--fg); cursor: pointer; min-height: 44px; touch-action: manipulation }
+    button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); background: var(--soft); font-weight: bold; box-shadow: inset 0 0 0 1px var(--accent) }
+    button:disabled { cursor: default; opacity: .55 }
+    button[aria-pressed=true]:disabled { opacity: .82 }
+    .primary { background: var(--accent); color: var(--primary-ink, var(--bg)); font-weight: bold; border: 1px solid var(--accent) }
+    .stop { background: var(--stop); color: var(--stop-text); border-color: var(--stop); font-weight: bold }
+    .actions, .choices { display: flex; gap: 6px }
+    .choices button, .actions button { flex: 1; min-width: 0 }
+    .actions .primary { flex: 1.35 }
+    .choices button { font-size: 12px }
+    .hero { text-align: center; padding: 2px 0 4px }
+    .hero svg { display: block; width: min(260px, 85%); max-width: 100%; height: auto; margin: 0 auto; color: var(--accent) }
+    .hero h2 { margin: 0; font-size: 16px }
+    .hero p { margin: 4px auto; max-width: 38ch }
+    .rings circle { transition: opacity 100ms ease-out; }
+    .hero .ear { transition: opacity 120ms ease-out }
+    .hero[data-channel="left"] .right-ear, .hero[data-channel="right"] .left-ear { opacity: .2 }
+    .hero[data-playing="true"] .ear { stroke-width: 3.5 }
+    .hero[data-pulse="true"] .ring-outer { opacity: .85 }
+    .hero[data-pulse="true"] .ring-middle { opacity: .95 }
+    .hero[data-pulse="true"] .ring-inner { opacity: 1 }
+    .timer { margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 24px }
+    .timer output { font: bold 18px/1 'Courier New',monospace; font-variant-numeric: tabular-nums; color: var(--accent) }
+    .timer progress { width: 100px; height: 6px; accent-color: var(--accent); border-radius: 5px; overflow: hidden }
+    .line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+    .line h2 { margin: 0 }
+    .control-group + .control-group { margin-top: 12px }
+    input[type=range] { display: block; width: 100%; accent-color: var(--accent); margin: 8px 0; min-height: 30px }
+    input[type=checkbox] { accent-color: var(--accent); width: 19px; height: 19px; margin: 0; flex: none }
+    label.confirm { display: flex; align-items: center; gap: 10px; line-height: 1.4; cursor: pointer }
+    .muted { color: var(--muted); font-size: 12px }
+    .warning { padding: 8px 0; font-size: 11px }
+    #status { min-height: 2.8em; margin: 9px 0 0; font-size: 12px }
+    #level { font-weight: bold; color: var(--accent) }
+    [hidden] { display: none !important }
+    button:focus-visible,input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+    @media(max-width:350px) { .shell { padding-inline: 10px } section { padding: 11px } .choices, .actions { gap: 4px } .choices button, .actions button { font-size: 11px } }
+    @media(prefers-reduced-motion: reduce) { .rings circle, .hero .ear { transition: none } }
+  
+    header { display:flex; align-items:center; justify-content:space-between; gap:8px }
+    #settings { width:44px; font-size:25px; padding:0; }
+    dialog { width:min(440px,calc(100% - 24px)); max-height:90dvh; overflow:auto; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    dialog::backdrop { background:#000b }
+    .theme-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+    .theme-sample { display:block; border:1px solid #8895a4; border-radius:5px; height:42px; margin:0 0 6px; background:#171b20; padding:6px; }
+    .theme-sample i,.theme-sample b { display:block; height:5px; margin-bottom:4px; background:#aeb8c5; border-radius:2px; }
+    .theme-sample.light { background:#f3f5f8; } .theme-sample.light i,.theme-sample.light b { background:#47515d; }
+    .theme-sample.system { background:linear-gradient(90deg,#171b20 50%,#f3f5f8 50%); }
+    .colorSchemeGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:9px; }
+    .colorSchemeSwatch { display:block; width:100%; height:33px; border-radius:5px; background:var(--swatch); }
+    #scheme-toggle,#settings-close { width:100%; margin-top:10px; }
+    /* Compact single-screen layout; allow scrolling on unusually short screens. */
+    .shell { padding: max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left)); }
+    header { margin: 0 0 2px; }
+    main { flex: 1; display:flex; flex-direction:column; }
+    .hero { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:0; }
+    .hero svg { width:min(340px, 100%, max(180px, calc(123dvh - 517px))); }
+    .hero h2 { font-size:14px; }
+    .timer { margin-top:2px; min-height:20px; }
+    section { padding:9px; margin-top:6px; }
+    h2 { margin-bottom:4px; font-size:13px; }
+    .control-group + .control-group { margin-top:7px; }
+    input[type=range] { margin:2px 0; min-height:26px; }
+    .actions { margin-top:8px; }
+    label.confirm { font-size:12px; gap:7px; }
+    footer { margin:6px 0 0; padding:5px 0 0; }
+    .sr-only, #status { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    #status { min-height:0; margin:-1px; }
+    #status.error { position:static; width:auto; height:auto; margin:4px 0 0; overflow:visible; clip-path:none; white-space:normal; }
+    @media(max-height:650px) { .hero svg { width:min(220px,100%); } }
+  
+    /* CA 0.4.19 standalone header clearance, adapted to Locator. */
+    @supports (padding-top: env(safe-area-inset-top)) { @media (display-mode: standalone) { .shell { padding-top:calc(env(safe-area-inset-top, 0px) + 32px); } } }
+    html { background:var(--bg); }
+    header { flex:none; position:relative; isolation:isolate; background:var(--bg); }
+    .hero { min-height:0; gap:4px; }
+    .hero svg { width:min(100%, 460px, max(140px, calc(100dvh - 300px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)))); }
+    @media(display-mode:standalone) { .hero svg { width:min(100%, 460px, max(140px, calc(100dvh - 332px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)))); } }
+    .hero .halo { opacity:.35; transition:opacity .15s; }
+    .hero .wave { opacity:.12; transition:opacity .15s; }
+    .hero[data-pulse=true] .halo,.hero[data-pulse=true] .wave { opacity:1; }
+    .hero[data-playing=true] .ear { stroke-width:initial; }
+    .hero h2 { font-size:clamp(16px,5vw,24px); }
+    .locator-controls { display:grid; gap:9px; padding-top:10px; }
+    #action { width:100%; min-height:56px; font-weight:bold; }
+    .channels button { font-size:14px; }
+    #test { width:100%; } #test-status:empty { display:none; }
+    @media(prefers-reduced-motion:reduce) { .hero .halo,.hero .wave { transition:none; } }
+      #action, #test { position:relative; overflow:hidden; }
+    #action[data-armed="true"]::after, #test[data-armed="true"]::after {
+      content:""; position:absolute; left:6px; right:6px; bottom:4px; height:3px;
+      background:currentColor; opacity:.8; transform-origin:left;
+      animation:arm-drain 7s linear forwards;
+    }
+    @keyframes arm-drain { from { transform:scaleX(1); } to { transform:scaleX(0); } }
+  
+    #activation { width:min(420px,100%); margin:auto; padding:calc(32px + env(safe-area-inset-top,0px)) 18px 18px; }
+    #activation form { display:grid; gap:12px; }
+    #activation-password { width:100%; padding:12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--fg); font:inherit; }
+    #activation-status { font-size:12px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div id="activation"><header><div><small>noelgato-dll / V1.0.0 STABLE</small><h1>LOCATOR</h1></div></header><section>
+    <h2>Activation</h2><form id="activation-form">
+      <label for="activation-password">Release password</label><input id="activation-password" type="password" autocomplete="off" required disabled>
+      <label class="confirm"><input id="activation-remember" type="checkbox" checked>Remember activation</label>
+      <button id="activation-submit" class="primary" type="submit" disabled>Activate</button>
+      <p id="activation-status" role="status" aria-live="polite">Checking release…</p>
+    </form></section></div>
+  <div class="shell" id="locator-shell" hidden>
+    <header><div><small>noelgato-dll / V1.0.0 STABLE</small><h1>LOCATOR</h1></div><button id="settings" type="button" aria-label="Settings">⚙</button></header>
+    <main>
+      <div class="hero" id="hero" data-channel="both" data-playing="false" data-pulse="false">
+        <svg viewBox="0 0 320 320" aria-hidden="true">
+          <defs>
+            <radialGradient id="halo"><stop stop-color="currentColor" stop-opacity=".24"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+            <linearGradient id="bud" x1="0" y1="0" x2="1" y2="1"><stop stop-color="currentColor" stop-opacity=".92"/><stop offset=".55" stop-color="currentColor" stop-opacity=".42"/><stop offset="1" stop-color="currentColor" stop-opacity=".16"/></linearGradient>
+            <g id="bud-shape"><ellipse cx="18" cy="42" rx="24" ry="28" fill="url(#bud)" stroke="currentColor" stroke-opacity=".65"/><path d="M25 8 C50 -8 80 10 80 36 C80 51 69 64 64 69 L64 119 Q64 134 49 134 Q34 134 34 119 L34 69 C9 58 4 25 25 8Z" fill="url(#bud)" stroke="currentColor" stroke-width="1.5"/><rect x="53" y="21" width="10" height="25" rx="5" fill="var(--bg)" transform="rotate(-12 58 33)"/><rect x="42" y="122" width="14" height="4" rx="2" fill="var(--bg)"/></g>
+          </defs>
+          <circle class="halo" cx="160" cy="160" r="158" fill="url(#halo)"/>
+          <g class="rings" fill="none" stroke="currentColor"><circle class="ring-outer" cx="160" cy="160" r="155" opacity=".18"/><circle class="ring-middle" cx="160" cy="160" r="125" opacity=".28"/><circle class="ring-inner" cx="160" cy="160" r="96" opacity=".45"/><circle cx="160" cy="160" r="142" opacity=".12" stroke-dasharray="2 12"/></g>
+          <g class="wave" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 146v28"/><path d="M13 144v32"/><path d="M18 146v28"/><path d="M23 144v32"/><path d="M28 145v30"/><path d="M33 145v30"/><path d="M38 145v30"/><path d="M43 145v30"/><path d="M48 144v32"/><path d="M53 146v28"/><path d="M58 144v32"/><path d="M63 146v28"/><path d="M256 144v32"/><path d="M261 145v30"/><path d="M266 145v30"/><path d="M271 144v32"/><path d="M276 145v30"/><path d="M281 144v32"/><path d="M286 146v28"/><path d="M291 143v34"/><path d="M296 147v26"/><path d="M301 143v34"/><path d="M306 147v26"/><path d="M311 143v34"/></g>
+          <g class="ear left-ear" transform="translate(69 88)"><use href="#bud-shape"/></g><g class="ear right-ear" transform="translate(251 88) scale(-1 1)"><use href="#bud-shape"/></g>
+        </svg>
+        <h2 id="headline">Find your earphones</h2>
+
+        <div id="timer" class="timer" hidden>
+          <output id="countdown" aria-label="Seconds remaining" aria-live="off">0s</output>
+          <progress id="progress" value="0" max="30" aria-label="Playback time remaining"></progress>
+        </div>
+      </div>
+      <div class="locator-controls">
+        <div class="choices" role="group" aria-label="Sound pattern">
+          <button type="button" data-tone="pulse" aria-pressed="true">Pulse</button><button type="button" data-tone="chirp" aria-pressed="false">Chirp</button><button type="button" data-tone="sweep" aria-pressed="false">Sweep</button><button type="button" data-tone="double" aria-pressed="false">Double</button>
+        </div>
+        <button type="button" id="action">Confirm earphones are not being worn</button>
+        <div class="choices channels" role="group" aria-label="Earphones"><button type="button" data-channel="left" aria-pressed="true">Left</button><button type="button" data-channel="right" aria-pressed="true">Right</button></div>
+        <p id="status" role="status" aria-live="polite"></p>
+      </div>
+    </main>
+    <footer aria-label="Copyright notice">
+      <span>© 2026 noelgato-dll. All rights reserved.</span>
+      
+    </footer>
+  </div>
+  <dialog id="settings-dialog" aria-labelledby="settings-title"><h2 id="settings-title">SETTINGS</h2><section><h2>THEME</h2><div class="theme-choices" role="group" aria-label="Theme"><button type="button" data-theme-choice="dark" aria-pressed="false"><span class="theme-sample dark" aria-hidden="true"><i></i><b></b><b></b></span>Dark</button><button type="button" data-theme-choice="light" aria-pressed="false"><span class="theme-sample light" aria-hidden="true"><i></i><b></b><b></b></span>Light</button><button type="button" data-theme-choice="system" aria-pressed="false"><span class="theme-sample system" aria-hidden="true"><i></i><b></b><b></b></span>System</button></div><button id="scheme-toggle" type="button" aria-expanded="false" aria-controls="scheme-panel">Color Scheme</button><div id="scheme-panel" class="colorSchemeGrid" hidden><button type="button" data-color-scheme="default" aria-label="default color scheme" title="default" aria-pressed="false"><span class="colorSchemeSwatch" style="--swatch:#dce7f6"></span></button><button type="button" data-color-scheme="crimson" aria-label="crimson color scheme" title="crimson" aria-pressed="false"><span class="colorSchemeSwatch" style="--swatch:#ef5967"></span></button><button type="button" data-color-scheme="violet" aria-label="violet color scheme" title="violet" aria-pressed="false"><span class="colorSchemeSwatch" style="--swatch:#aa8af5"></span></button><button type="button" data-color-scheme="ocean" aria-label="ocean color scheme" title="ocean" aria-pressed="false"><span class="colorSchemeSwatch" style="--swatch:#49b4e5"></span></button><button type="button" data-color-scheme="emerald" aria-label="emerald color scheme" title="emerald" aria-pressed="false"><span class="colorSchemeSwatch" style="--swatch:#4ec9a2"></span></button><button type="button" data-color-scheme="amber" aria-label="amber color scheme" title="amber" aria-pressed="false"><span class="colorSchemeSwatch" style="--swatch:#edb85d"></span></button><button type="button" data-color-scheme="rose" aria-label="rose color scheme" title="rose" aria-pressed="false"><span class="colorSchemeSwatch" style="--swatch:#e98ab6"></span></button><button type="button" data-color-scheme="copper" aria-label="copper color scheme" title="copper" aria-pressed="false"><span class="colorSchemeSwatch" style="--swatch:#cb865d"></span></button><button type="button" data-color-scheme="ice" aria-label="ice color scheme" title="ice" aria-pressed="false"><span class="colorSchemeSwatch" style="--swatch:#a6d9e8"></span></button></div></section><section><h2>Playback limit</h2><div class="choices" role="group" aria-label="Playback limit"><button type="button" data-duration="10">10s</button><button type="button" data-duration="20">20s</button><button type="button" data-duration="30">30s</button></div></section><section><h2>Quiet Test</h2><button id="test" type="button">Confirm earphones are not being worn</button><p id="test-status" role="status" aria-live="polite"></p></section><button id="settings-close" type="button">Close</button></dialog>
+  <script src="activation.js?v=1.0.0-stable-1" defer></script>
+</body>
+</html>

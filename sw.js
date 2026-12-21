@@ -1,1 +1,33 @@
-const CACHE='locator-0.1.0-dev-hf1';const FILES=['./','./index.html','./app.js','./manifest.json','./icon.png','./icon512.png'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('locator-')&&k!==CACHE).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===self.location.origin)e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});
+'use strict';
+const CACHE = 'locator-1.0.0-stable-1';
+const ROOT = self.registration.scope;
+const FILES = ['./', './index.html', './activation.js?v=1.0.0-stable-1', './app.enc.json?v=1.0.0-stable-1', './manifest.json', './icon.png', './icon512.png'];
+const URLS = new Set(FILES.map(file => new URL(file, ROOT).href));
+
+self.addEventListener('install', event => {
+  // A complete shell must be cached before this version can activate.
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    // Limit cleanup to Locator's own cache namespace.
+    for (const key of await caches.keys()) {
+      if (key.startsWith('locator-') && key !== CACHE) await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || !url.href.startsWith(ROOT)) return;
+  const isShell = request.mode === 'navigate' &&
+    (url.pathname === new URL(ROOT).pathname || url.pathname === new URL('index.html', ROOT).pathname);
+  if (!isShell && !URLS.has(url.href)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(isShell ? new URL('./index.html', ROOT).href : request);
+    return cached || fetch(request);
+  })());
+});
