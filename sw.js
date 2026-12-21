@@ -1,7 +1,7 @@
 'use strict';
-const CACHE = 'locator-1.0.0-stable-1';
+const CACHE = 'locator-1.0.0-stable-hf01';
 const ROOT = self.registration.scope;
-const FILES = ['./', './index.html', './activation.js?v=1.0.0-stable-1', './app.enc.json?v=1.0.0-stable-1', './manifest.json', './icon.png', './icon512.png'];
+const FILES = ['./', './index.html', './activation.js?v=1.0.0-stable-1', './app.enc.json?v=1.0.0-stable-1', './manifest.json?v=1.0.0-stable-hf01', './icon.png?v=1.0.0-stable-hf01', './icon512.png?v=1.0.0-stable-hf01'];
 const URLS = new Set(FILES.map(file => new URL(file, ROOT).href));
 
 self.addEventListener('install', event => {
